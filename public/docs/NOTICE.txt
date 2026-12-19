@@ -1,0 +1,20 @@
+Documentation catalog for Skript Studio by Nthng Works
+
+Syntax names, patterns, version metadata and identifiers: SkriptHub public documentation index.
+Descriptions and examples: extracted from the pinned upstream source files, not copied from community submissions.
+Missing upstream text is linked to its full SkriptHub entry.
+GPL-licensed reference content remains GPL-licensed; MIT guide content retains its copyright and license.
+The documentation is a separate collection from the studio application.
+
+Skript 2.17.2
+https://github.com/SkriptLang/Skript/tree/6980c79f8b17a6e919e65db98325ef865a281815
+License: GPL-3.0
+
+SkBee 3.26.0
+https://github.com/ShaneBeee/SkBee/tree/0a98451d6bd3110e4d212ab16e4256495484e20b
+License: GPL-3.0
+
+skript-reflect 2.6.3
+https://github.com/SkriptLang/skript-reflect/tree/5eb024bcc7f3d0d5b0714bfe5485c66f916f58da
+License: MIT
+
