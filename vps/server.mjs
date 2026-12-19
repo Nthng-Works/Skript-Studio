@@ -7,7 +7,7 @@ const bucket=await fileBucket(process.env.DATA_DIR||'/data/premades');
 const rate=new Map();
 const server=http.createServer(async(req,res)=>{
   try{
-    if(req.url==='/healthz'){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end('{"ok":true}');return;}
+    if(req.url==='/healthz'){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({ok:true,commit:process.env.RELEASE_COMMIT||'local'}));return;}
     if(req.method==='POST'){
       const ip=req.headers['x-skript-client-ip']||req.socket.remoteAddress,now=Date.now();
       for(const [key,value] of rate)if(value.until<now)rate.delete(key);
