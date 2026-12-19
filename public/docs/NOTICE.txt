@@ -2,7 +2,7 @@ Documentation catalog for Skript Studio by Nthng Works
 
 Syntax names, patterns, version metadata and identifiers: SkriptHub public documentation index.
 Descriptions and examples: extracted from the pinned upstream source files, not copied from community submissions.
-Missing upstream text is linked to its full SkriptHub entry.
+Missing upstream text links to official project documentation.
 GPL-licensed reference content remains GPL-licensed; MIT guide content retains its copyright and license.
 The documentation is a separate collection from the studio application.
 

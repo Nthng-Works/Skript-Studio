@@ -1,1 +1,1 @@
-{"name":"skript-studio","version":"1.4.0","private":true,"license":"MIT","type":"module","scripts":{"build":"node scripts/build.mjs","test":"node scripts/test.mjs","dev":"node scripts/preview.mjs"}}
+{"name":"skript-studio","version":"1.5.0","private":true,"license":"MIT","type":"module","scripts":{"build":"node scripts/build.mjs","test":"node scripts/test.mjs","dev":"node scripts/preview.mjs"}}

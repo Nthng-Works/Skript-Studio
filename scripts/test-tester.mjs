@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+await import('../public/tester-logic.js');await import('../public/logic.js');
+const check=globalThis.StudioTesterLogic.check;
+for(const example of globalThis.SkriptLogic.makeExamples())assert.deepEqual(check(globalThis.SkriptLogic.generate(example.state)).issues,[],example.title);
+const errors=source=>check(source).issues.filter(i=>i.severity==='error');
+assert.ok(errors('on join\n    send "hello" to player').some(i=>i.line===1&&i.message.includes('colon')));
+assert.ok(errors('on join:\n    send "hello to player').some(i=>i.line===2&&i.message.includes('Unclosed quoted')));
+assert.ok(errors('on join:\n    set {_coins to 1').some(i=>i.line===2&&i.message.includes('Unclosed {')));
+assert.ok(errors('on join:\n    send "hi" to player\n        heal player').some(i=>i.line===3&&i.message.includes('indentation')));
+assert.deepEqual(errors('on join:\n  send "hi # literal" to player # real comment\n  send "A ""quoted"" word" to player'),[]);
+assert.deepEqual(errors('on join:\n\tsend "hello" to player'),[]);
+assert.deepEqual(errors('on join:\n    send "%{coins::%uuid of player%}%" to player'),[]);
+assert.ok(errors('on join:\n    send "Hello %player" to player').some(i=>i.message.includes('Unpaired %')));
+assert.deepEqual(errors('on join:\n    send "Chance: 50%%" to player'),[]);
+assert.ok(check('on join:').issues.some(i=>i.severity==='warning'&&i.message.includes('no indented body')));
+assert.equal(check('x'.repeat(100001)).issues[0].severity,'error');
+console.log('Passed: builder example checks, quote escaping, comments, percent expressions, variable braces, indentation, tabs, empty sections, and input limits.');
