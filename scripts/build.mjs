@@ -8,5 +8,8 @@ await collect(path.join(root,'public'));
 const {version}=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
 if(!/^\d+\.\d+\.\d+$/.test(version))throw new Error('Set a semantic project version in package.json');
 assets['/index.html'].body=assets['/index.html'].body.replace(/SKRIPT STUDIO v\d+\.\d+\.\d+/, 'SKRIPT STUDIO v'+version);
+// Fetch the matching frontend files after a deployment, including in browsers
+// that retain an older cached script while loading the new page markup.
+assets['/index.html'].body=assets['/index.html'].body.replace(/((?:src|href)="\/[^"?]+\.(?:js|css|png))"/g,'$1?v='+version+'"');
 const logic=await readFile(path.join(root,'public/logic.js'),'utf8'),worker=await readFile(path.join(root,'worker/index.mjs'),'utf8');
 await rm(path.join(root,'dist'),{recursive:true,force:true});await mkdir(path.join(root,'dist/server'),{recursive:true});await mkdir(path.join(root,'dist/.openai'),{recursive:true});await writeFile(path.join(root,'dist/server/index.js'),'const __ASSETS='+JSON.stringify(assets)+';\n'+logic+'\n'+worker);await cp(path.join(root,'.openai/hosting.json'),path.join(root,'dist/.openai/hosting.json'));console.log('Built Worker with '+Object.keys(assets).length+' embedded assets.');
