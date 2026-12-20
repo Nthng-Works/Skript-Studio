@@ -3,9 +3,9 @@ WORKDIR /app
 COPY package.json ./
 COPY public/ public/
 COPY worker/ worker/
-COPY scripts/build.mjs scripts/test.mjs scripts/test-storage.mjs scripts/test-docs.mjs scripts/test-tester.mjs scripts/test-features.mjs scripts/
+COPY scripts/build.mjs scripts/test.mjs scripts/test-storage.mjs scripts/test-docs.mjs scripts/test-tester.mjs scripts/test-features.mjs scripts/test-site.mjs scripts/
 COPY vps/storage.mjs vps/storage.mjs
-RUN node scripts/build.mjs && node scripts/test.mjs && node scripts/test-storage.mjs && node scripts/test-docs.mjs && node scripts/test-tester.mjs && node scripts/test-features.mjs
+RUN node scripts/build.mjs && node scripts/test.mjs && node scripts/test-storage.mjs && node scripts/test-docs.mjs && node scripts/test-tester.mjs && node scripts/test-features.mjs && node scripts/test-site.mjs
 
 FROM node:24-alpine
 ENV NODE_ENV=production PORT=3100 DATA_DIR=/data/premades
