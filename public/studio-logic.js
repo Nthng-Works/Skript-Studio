@@ -14,5 +14,6 @@ function advice(issue,source){const line=String(source).replace(/\r\n?/g,'\n').s
  return {explanation:'Review the highlighted line and its surrounding section. Structural checks catch formatting mistakes; the test server checks actual Skript syntax. Gameplay still needs in-game testing.'};
 }
 function preview(source){const lines=String(source).split(/\r?\n/),commands=[],permissions=[];for(const line of lines){const c=line.match(/^\s*command\s+\/(.+):\s*$/);if(c)commands.push('/'+c[1]);const p=line.match(/^\s*permission:\s*(\S+)/);if(p)permissions.push(p[1]);for(const match of line.matchAll(/has permission "([^"]+)"/g))permissions.push(match[1]);}return {commands:[...new Set(commands)],permissions:[...new Set(permissions)]};}
-const api={filename,projectValid,advice,preview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.StudioFeaturesLogic=api;
+function testVersions(selected={}){return {Minecraft:'26.3',Skript:'2.17.2',...(selected?.SkBee===true?{SkBee:'3.26.0'}:{}),...(selected?.['skript-reflect']===true?{'skript-reflect':'2.6.3'}:{})};}
+const api={filename,projectValid,advice,preview,testVersions};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.StudioFeaturesLogic=api;
 })(globalThis);
