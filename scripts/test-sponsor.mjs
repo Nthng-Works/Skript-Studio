@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';import {readFile} from 'node:fs/promises';
+await import('../public/sponsor-logic.js');const {campaign}=globalThis.SponsorPlacement;
+const valid={enabled:true,name:'Example sponsor',text:'A compact message.',url:'https://example.com/'};
+assert.deepEqual(campaign(valid),{name:valid.name,text:valid.text,url:valid.url});
+for(const bad of [{...valid,enabled:false},{...valid,enabled:'true'},{...valid,url:'javascript:alert(1)'},{...valid,url:'http://example.com/'},{...valid,url:'https://user:password@example.com/'},{...valid,name:''},{...valid,text:'x'.repeat(161)},null])assert.equal(campaign(bad),null);
+const loader=await readFile(new URL('../public/sponsor.js',import.meta.url),'utf8');
+async function render(config,failure=false){const slot={hidden:true,children:[],replaceChildren(...nodes){this.children=nodes;}},requests=[];const document={querySelector(selector){assert.equal(selector,'[data-sponsor-slot]','Placement must never inspect editor source');return slot;},createElement(tag){return {tag,children:[],append(...children){this.children.push(...children);},set innerHTML(value){assert.fail('Campaign content must be rendered as text');}};}};await vm.runInNewContext(loader,{SponsorPlacement:globalThis.SponsorPlacement,document,fetch:async(url,options)=>{requests.push({url,options});if(failure)throw Error('offline');return {ok:true,json:async()=>config};}});assert.equal(requests.length,1);assert.equal(requests[0].url,'/sponsor.json');assert.equal(requests[0].options.credentials,'omit');return slot;}
+const malicious={...valid,name:'<img src=x onerror=alert(1)>'};const slot=await render(malicious);assert.equal(slot.hidden,false);assert.equal(slot.children[0].textContent,'Advertisement');const link=slot.children[1].children[0];assert.equal(link.textContent,malicious.name);assert.equal(link.rel,'sponsored nofollow noopener noreferrer');assert.equal(link.referrerPolicy,'no-referrer');
+assert.equal((await render({...valid,enabled:false})).hidden,true);assert.equal((await render(null,true)).hidden,true);
+const config=JSON.parse(await readFile(new URL('../public/sponsor.json',import.meta.url),'utf8'));assert.equal(config.enabled,false,'No ads may launch without a configured advertiser');
+const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');assert.equal((html.match(/data-sponsor-slot/g)||[]).length,1);assert.ok(html.indexOf('data-sponsor-slot')>html.indexOf('id="guide"'));assert.ok(html.indexOf('data-sponsor-slot')<html.indexOf('<footer>'));
+console.log('Passed: optional campaign validation, safe text/links, first-party-only loading, failure isolation and placement outside the tools.');

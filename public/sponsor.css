@@ -1,0 +1,8 @@
+.sponsor-slot[hidden]{display:none!important}
+.sponsor-slot{position:static;display:flex;align-items:baseline;gap:12px 20px;max-width:680px;margin:40px 0 24px;padding:14px 0;border-top:1px solid var(--line,#dcded7);color:var(--text,var(--ink,#242724));font:14px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+.sponsor-label{flex:none;color:var(--muted,#6d726b);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.sponsor-content{display:flex;flex-wrap:wrap;gap:2px 10px;min-width:0}
+.sponsor-content a{color:var(--accent,currentColor);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.sponsor-content a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.sponsor-content>span{color:var(--muted,#6d726b)}
+@media(max-width:480px){.sponsor-slot{display:block;margin-top:32px}.sponsor-label{display:block;margin-bottom:5px}.sponsor-content{display:block}.sponsor-content>span{display:block;margin-top:2px}}
