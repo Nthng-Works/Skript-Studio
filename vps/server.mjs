@@ -15,6 +15,14 @@ const server=http.createServer(async(req,res)=>{
       if(current.count>10||rate.size>10000){res.writeHead(429,{'content-type':'application/json','retry-after':'3600'});res.end('{"error":"Posting limit reached. Try again in an hour."}');return;}
     }
     if(Number(req.headers['content-length']||0)>250000){res.writeHead(413,{'content-type':'application/json'});res.end('{"error":"Post is too large"}');return;}
+    if(/^\/api\/validation(?:\/[a-f0-9-]{36})?$/.test(req.url)){
+      if(!['GET','POST'].includes(req.method)){res.writeHead(405);res.end();return;}
+      if(req.method==='POST'&&req.headers.origin&&req.headers.origin!==origin){res.writeHead(403);res.end('{"error":"Cross-site validation is not allowed"}');return;}
+      const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>250000){res.writeHead(413);res.end('{"error":"Project is too large"}');return;}chunks.push(chunk);}
+      const body=Buffer.concat(chunks);
+      const upstream=http.request({socketPath:process.env.VALIDATOR_SOCKET||'/run/validator/validator.sock',path:req.url,method:req.method,headers:{'content-type':'application/json','content-length':body.length},timeout:5000},response=>{res.writeHead(response.statusCode,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});response.pipe(res);});
+      upstream.on('timeout',()=>upstream.destroy());upstream.on('error',()=>{if(!res.headersSent)res.writeHead(503,{'content-type':'application/json'});res.end('{"error":"Test servers are temporarily unavailable"}');});upstream.end(body);return;
+    }
     const request=new Request(new URL(req.url,origin),{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Readable.toWeb(req),duplex:'half'})});
     const response=await worker.fetch(request,{BUCKET:bucket});
     res.writeHead(response.status,{...Object.fromEntries(response.headers),'x-frame-options':'DENY'});res.end(Buffer.from(await response.arrayBuffer()));

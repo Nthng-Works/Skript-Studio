@@ -1,0 +1,6 @@
+name: StudioHarness
+version: '1.0'
+main: dev.nthngworks.StudioHarness
+api-version: '1.21'
+depend: [Skript]
+softdepend: [SkBee, skript-reflect]

@@ -8,3 +8,4 @@ backups/
 *.tar.gz
 *.log
 .DS_Store
+__pycache__/
