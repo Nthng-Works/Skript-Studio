@@ -1,7 +1,6 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json ./
-COPY .openai/hosting.json .openai/hosting.json
 COPY public/ public/
 COPY worker/ worker/
 COPY scripts/build.mjs scripts/test.mjs scripts/test-storage.mjs scripts/test-docs.mjs scripts/test-tester.mjs scripts/test-features.mjs scripts/

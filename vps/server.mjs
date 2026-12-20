@@ -1,5 +1,6 @@
 import http from 'node:http';
 import {Readable} from 'node:stream';
+import {readFile} from 'node:fs/promises';
 import worker from '../dist/server/index.js';
 import {fileBucket} from './storage.mjs';
 const origin=process.env.APP_ORIGIN||'http://127.0.0.1:3100',port=Number(process.env.PORT||3100);
@@ -7,6 +8,8 @@ const bucket=await fileBucket(process.env.DATA_DIR||'/data/premades');
 const rate=new Map();
 const server=http.createServer(async(req,res)=>{
   try{
+    if(req.url?.startsWith('/api/')||req.url==='/healthz')res.setHeader('x-robots-tag','noindex, nofollow');
+    if(req.method==='GET'&&/^\/[a-f0-9]{32}\.txt$/.test(req.url)){try{const key=(await readFile(process.env.INDEXNOW_KEY_FILE||'/data/indexnow-key','utf8')).trim();if(req.url==='/'+key+'.txt'){res.writeHead(200,{'content-type':'text/plain;charset=utf-8','x-robots-tag':'noindex'});res.end(key);return;}}catch{}}
     if(req.url==='/healthz'){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({ok:true,commit:process.env.RELEASE_COMMIT||'local'}));return;}
     if(req.method==='POST'){
       const ip=req.headers['x-skript-client-ip']||req.socket.remoteAddress,now=Date.now();

@@ -62,7 +62,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         body=json.dumps(data).encode(); self.send_response(status); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_GET(self):
         key=self.path.removeprefix('/api/validation/')
-        with lock: job=jobs.get(key)
+        with lock:
+            job=jobs.get(key)
+            if job and time.time()-job['created'] > 1800: del jobs[key]; job=None
         self.reply(200,job) if job else self.reply(404,{'error':'Validation not found or expired.'})
     def do_POST(self):
         if self.path != '/api/validation': self.reply(405,{'error':'Method not allowed'}); return
@@ -85,6 +87,13 @@ class Server(socketserver.ThreadingMixIn, getattr(socketserver,'UnixStreamServer
     daemon_threads=True
 
 if __name__ == '__main__':
+    def cleanup():
+        while True:
+            time.sleep(60)
+            with lock:
+                for key in list(jobs):
+                    if time.time()-jobs[key]['created'] > 1800: del jobs[key]
+    threading.Thread(target=cleanup,daemon=True).start()
     location=os.environ.get('VALIDATOR_SOCKET','/opt/skript-studio/validator-run/validator.sock')
     if os.path.exists(location): os.unlink(location)
     server=Server(location,Handler); os.chmod(location,0o666); server.serve_forever()
